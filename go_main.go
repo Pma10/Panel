@@ -50,8 +50,15 @@ func main() {
 			log.Fatalf("unknown option %q; supported: --version, --reset-password <username>", os.Args[1])
 		}
 	}
-	if err := run(); err != nil {
+	restart, err := run()
+	if err != nil {
 		log.Fatal(err)
+	}
+	if restart {
+		log.Print("Restarting into the updated panel")
+		if err := restartSelf(); err != nil {
+			log.Fatalf("restart after update: %v", err)
+		}
 	}
 }
 
@@ -79,10 +86,11 @@ func resetPassword(username string) error {
 	return nil
 }
 
-func run() error {
+// run serves until a signal or an update; restart reports the latter.
+func run() (restart bool, err error) {
 	port := envDefault("PANEL_PORT", "4173")
 	if n, e := strconv.Atoi(port); e != nil || n < 1 || n > 65535 {
-		return errors.New("PANEL_PORT must be an integer between 1 and 65535")
+		return false, errors.New("PANEL_PORT must be an integer between 1 and 65535")
 	}
 	host := envDefault("PANEL_BIND_HOST", "127.0.0.1")
 	origin := envDefault("PANEL_PUBLIC_ORIGIN", "http://127.0.0.1:"+port)
@@ -90,33 +98,33 @@ func run() error {
 	if err != nil || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" ||
 		parsed.Path != "" || (parsed.Scheme != "http" && parsed.Scheme != "https") ||
 		parsed.String() != origin {
-		return errors.New("PANEL_PUBLIC_ORIGIN must be scheme://host[:port], without path, query or credentials")
+		return false, errors.New("PANEL_PUBLIC_ORIGIN must be scheme://host[:port], without path, query or credentials")
 	}
 	if host != "127.0.0.1" && host != "::1" && host != "localhost" && !strings.HasPrefix(origin, "https://") {
-		return errors.New("public bind requires an HTTPS reverse proxy")
+		return false, errors.New("public bind requires an HTTPS reverse proxy")
 	}
 	if password := os.Getenv("PANEL_ADMIN_PASSWORD"); password != "" && len(password) < 12 {
-		return errors.New("PANEL_ADMIN_PASSWORD must be 12 or more characters (or unset it and create an account in the browser)")
+		return false, errors.New("PANEL_ADMIN_PASSWORD must be 12 or more characters (or unset it and create an account in the browser)")
 	}
 	root, err := filepath.Abs(envDefault("PANEL_DATA_DIR", ".panel-data"))
 	if err != nil {
-		return err
+		return false, err
 	}
 	if err := os.MkdirAll(root, 0700); err != nil {
-		return err
+		return false, err
 	}
-	release, err := lockPanelData(root)
+	release, err := waitForRestart(func() (func(), error) { return lockPanelData(root) })
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer release()
 	manager, err := newManager(root, envDefault("PANEL_JAVA_BIN", "java"))
 	if err != nil {
-		return err
+		return false, err
 	}
 	api, err := newPanelAPI(manager, origin, os.Getenv("PANEL_ADMIN_PASSWORD"))
 	if err != nil {
-		return err
+		return false, err
 	}
 	if api.auth.setupRequired() {
 		// Do not leave the first-account form open to the internet.
@@ -124,7 +132,7 @@ func run() error {
 		loopback := (host == "127.0.0.1" || host == "::1" || host == "localhost") &&
 			(parsed.Hostname() == "127.0.0.1" || parsed.Hostname() == "::1" || parsed.Hostname() == "localhost")
 		if !loopback {
-			return errors.New("no accounts yet: set PANEL_ADMIN_PASSWORD once to create the admin account when the panel is reachable from other machines")
+			return false, errors.New("no accounts yet: set PANEL_ADMIN_PASSWORD once to create the admin account when the panel is reachable from other machines")
 		}
 		log.Printf("No accounts yet: open %s to create the first account", origin)
 	}
@@ -133,9 +141,9 @@ func run() error {
 		Addr: addr, Handler: api, ReadHeaderTimeout: 8 * time.Second,
 		IdleTimeout: 65 * time.Second, MaxHeaderBytes: 16 << 10,
 	}
-	listener, err := net.Listen("tcp", addr)
+	listener, err := waitForRestart(func() (net.Listener, error) { return net.Listen("tcp", addr) })
 	if err != nil {
-		return err
+		return false, err
 	}
 	go manager.resumePending()
 	log.Printf("Panel: %s (managed data: %s)", origin, root)
@@ -146,7 +154,11 @@ func run() error {
 	shutdownComplete := make(chan struct{})
 	go func() {
 		defer close(shutdownComplete)
-		<-stopCtx.Done()
+		select {
+		case <-stopCtx.Done():
+		case <-api.updater.restartCh:
+			restart = true
+		}
 		ctx, cancel := context.WithTimeout(context.Background(), 43*time.Second)
 		defer cancel()
 		api.closeStreams()
@@ -162,7 +174,7 @@ func run() error {
 	stopSignals()
 	<-shutdownComplete
 	if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
-		return fmt.Errorf("server: %w", serveErr)
+		return false, fmt.Errorf("server: %w", serveErr)
 	}
-	return nil
+	return restart, nil
 }

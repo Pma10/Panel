@@ -629,7 +629,7 @@ async function refreshRouteData(){
     if(route==="schedules")state.schedules=Array.isArray(response.schedules)?response.schedules:[];
     if(route==="health")state.health=response;
     if(route==="audit"||route==="dashboard")state.audit=Array.isArray(response.entries)?response.entries:[];
-    if(route==="settings")state.diagnostics=response;
+    if(route==="settings"){state.diagnostics=response;apiRequest("/update").then(u=>{state.update=u;if(state.route==="settings")render();}).catch(()=>{});}
   }catch(e){if(seq===state.viewRequest)state.viewError=e.message;}
   finally{if(seq===state.viewRequest){state.viewLoading=false;if(route===state.route)render();}}
 }
@@ -946,6 +946,15 @@ function renderAudit() {
         <td>${h(entry.actor)}</td><td>${h(entry.target)}</td></tr>`).join("")}
       </tbody></table></div>`)}${demoNote()}`;
 }
+function updateCard(){
+  const u=state.update;if(!u)return "";
+  let action="";
+  if(state.updating)action='<span class="right">업데이트 중…</span>';
+  else if(u.available&&!u.blocker)action=button(state.updateConfirm?"확인: 지금 업데이트":h(u.latest)+"(으)로 업데이트","panel-update",state.updateConfirm?"danger":"");
+  const note=u.blocker||u.error||(u.available?(state.updateConfirm?"패널이 잠깐 재시작됩니다. 서버는 계속 실행됩니다.":"새 버전이 있습니다."):(u.latest?"최신 버전입니다.":""));
+  return card("패널 업데이트",'<div class="info-list"><div class="info-line"><div><strong>현재 버전 <span class="mono" data-no-i18n>'+h(u.current)+'</span>'+
+    (u.latest?' · 최신 <span class="mono" data-no-i18n>'+h(u.latest)+'</span>':'')+'</strong>'+(note?'<p>'+h(note)+'</p>':'')+'</div>'+action+'</div></div>');
+}
 const languagePicker = () => '<div class="info-line"><div><strong>언어</strong></div>'+
   '<select class="select" id="language-select" aria-label="언어" data-no-i18n>'+Object.entries(LANGUAGES).map(([code,name])=>
     '<option value="'+code+'" '+(code===currentLanguage?'selected':'')+'>'+h(name)+'</option>').join("")+'</select></div>';
@@ -954,6 +963,7 @@ function renderSettings() {
     card("화면 설정",'<div class="info-list">'+languagePicker()+'<div class="info-line"><div><strong>어두운 테마</strong>'+
       '<p>브라우저에만 저장되는 화면 설정입니다.</p></div>'+
       '<button class="switch '+(state.theme==="dark"?"on":"")+'" role="switch" type="button" aria-checked="'+(state.theme==="dark")+'" aria-label="다크 모드" data-action="theme-toggle"></button></div></div>')+
+    updateCard()+
     card("계정 보안",'<div class="info-list"><div class="info-line"><div><strong>'+h(state.username)+' 계정으로 로그인됨</strong>'+
       '</div>'+
       button("로그아웃","logout")+'</div></div>')+
@@ -1984,6 +1994,18 @@ document.addEventListener("click",async(event) => {
     return;
   }
   if(action==="diagnostics-refresh"){await refreshRouteData();return;}
+  if(action==="panel-update"){
+    if(!state.updateConfirm){state.updateConfirm=true;render();return;}
+    state.updateConfirm=false;state.updating=true;render();
+    try{
+      await apiRequest("/update",{method:"POST"});
+      toast("업데이트를 설치했습니다. 패널이 다시 시작되면 새로고침합니다.");
+      await new Promise(r=>setTimeout(r,1500));
+      for(let i=0;i<60;i++){try{if((await fetch("/",{cache:"no-store"})).ok)break;}catch{}await new Promise(r=>setTimeout(r,1000));}
+      location.reload();
+    }catch(e){state.updating=false;toast(e.message);render();}
+    return;
+  }
   if (action==="health-check"){
     if(state.mode==="live")await refreshRouteData();else toast("예시 데이터만 표시 중입니다.");return;
   }

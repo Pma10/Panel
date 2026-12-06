@@ -130,6 +130,7 @@ sudo journalctl -u pconn -n 100 --no-pager
 
 - Runs as a dedicated unprivileged `pconn` user with data in `/var/lib/pconn`.
 - Restarting or updating the panel does not stop Minecraft servers (`KillMode=process`).
+- **One-click update:** Settings → Panel update installs the latest release (SHA-256 checked, test-run first) and restarts the panel; servers keep running. Installs made before this feature need one `update` run below to enable it.
 - Update or roll back to a published release: `sudo bash scripts/pconnctl-linux.sh update vX.Y.Z` / `rollback`.
 - For Docker, see [`compose.yaml`](compose.yaml) and [`.env.example`](.env.example).
 
