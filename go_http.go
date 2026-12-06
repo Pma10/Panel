@@ -18,6 +18,7 @@ import (
 )
 
 type panelAPI struct {
+	updater   *updater
 	manager   *manager
 	auth      *authenticator
 	origin    string
@@ -31,7 +32,7 @@ func newPanelAPI(m *manager, origin, bootstrapPassword string) (*panelAPI, error
 	if err != nil {
 		return nil, err
 	}
-	return &panelAPI{manager: m, auth: auth, origin: origin, audit: newAudit(m.root), closed: make(chan struct{})}, nil
+	return &panelAPI{updater: newUpdater(), manager: m, auth: auth, origin: origin, audit: newAudit(m.root), closed: make(chan struct{})}, nil
 }
 func (a *panelAPI) closeStreams() { a.closeOnce.Do(func() { close(a.closed) }) }
 func jsonReply(w http.ResponseWriter, status int, value any) {
@@ -257,6 +258,22 @@ func (a *panelAPI) route(w http.ResponseWriter, r *http.Request) error {
 		}
 		a.audit.append(actor, "DELETE /users "+parts[1], "")
 		jsonReply(w, 200, map[string]bool{"deleted": true})
+		return nil
+	}
+	if url == "update" {
+		if r.Method == "GET" {
+			jsonReply(w, 200, a.updater.status(r.Context()))
+			return nil
+		}
+		if err := assertMethod(r, "POST"); err != nil {
+			return err
+		}
+		tag, err := a.updater.apply(r.Context())
+		if err != nil {
+			return err
+		}
+		a.audit.append(actor, "POST /update "+tag, "")
+		jsonReply(w, 202, map[string]string{"version": tag})
 		return nil
 	}
 	if url == "java" {

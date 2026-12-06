@@ -27,7 +27,7 @@ case "$action" in
 esac
 if [[ "$action" == status ]]; then
   systemctl --no-pager status pconn || true
-  [[ -x "$bin" ]] && "$bin" --version || true
+  [[ -x "$bin" ]] && runuser -u pconn -- "$bin" --version || true
   exit 0
 fi
 [[ $EUID -eq 0 ]] || { echo "Run this command with sudo." >&2; exit 1; }
@@ -59,7 +59,7 @@ if [[ "$action" == rollback ]]; then
     echo "Rollback service did not become healthy; inspect journalctl -u pconn." >&2
     exit 1
   fi
-  echo "Rollback successful: $("$bin" --version)"
+  echo "Rollback successful: $(runuser -u pconn -- "$bin" --version)"
   exit 0
 fi
 
@@ -101,7 +101,7 @@ if [[ "$action" == install ]]; then
     useradd --system --home-dir "$data_dir" --shell /usr/sbin/nologin --user-group pconn
   fi
   install -d -m 0700 -o pconn -g pconn "$data_dir"
-  install -d -m 0755 /opt/pconn
+  install -d -m 0755 -o pconn -g pconn /opt/pconn
   install -d -m 0700 /etc/pconn
   if [[ ! -f "$env_file" ]]; then
     [[ -t 0 ]] || { echo "Interactive terminal required to create administrator credentials." >&2; exit 1; }
@@ -127,6 +127,8 @@ else
   else
     sed -i 's/^KillMode=control-group$/KillMode=process/' "$unit"
   fi
+  # The panel installs its own updates from the settings page.
+  chown pconn:pconn /opt/pconn
   systemctl daemon-reload
 fi
 
@@ -143,6 +145,6 @@ if ! systemctl start pconn || ! health; then
   echo "Inspect journalctl -u pconn. The world-data directory was not modified by this updater." >&2
   exit 1
 fi
-echo "Running: $("$bin" --version)"
+echo "Running: $(runuser -u pconn -- "$bin" --version)"
 echo "The Minecraft servers and backups remain in $data_dir."
 if [[ "$action" == update ]]; then echo "Rollback available: sudo bash scripts/pconnctl-linux.sh rollback"; fi

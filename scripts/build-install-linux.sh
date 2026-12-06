@@ -14,7 +14,8 @@ go test -count=1 -timeout=180s ./...
 echo "[3/4] Single binary build"
 build_dir="$(mktemp -d)"
 trap 'rm -rf "$build_dir"' EXIT
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$build_dir/pconn" .
+version="$(git -C "$(dirname "$0")/.." describe --tags --always --dirty 2>/dev/null || echo dev)"
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$version" -o "$build_dir/pconn" .
 "$build_dir/pconn" --version
 
 echo "[4/4] systemd install or safe update"

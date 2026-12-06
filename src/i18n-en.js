@@ -148,6 +148,11 @@ export const EN = {
   // Audit / settings
   "실제 관리자 작업 기록": "Actions taken in the panel", "최근 작업": "Recent actions", "시각": "Time", "대상": "Target",
   "아직 기록된 작업이 없습니다.": "Nothing recorded yet.", "패널": "Panel", "감사 기록을 내보냈습니다.": "Audit log exported.",
+  "패널 업데이트": "Panel update", "현재 버전": "Version", "최신": "latest", "업데이트 중…": "Updating…",
+  "확인: 지금 업데이트": "Confirm: update now", "패널이 잠깐 재시작됩니다. 서버는 계속 실행됩니다.": "The panel restarts briefly. Servers keep running.",
+  "새 버전이 있습니다.": "A new version is available.", "최신 버전입니다.": "Up to date.",
+  "업데이트를 설치했습니다. 패널이 다시 시작되면 새로고침합니다.": "Update installed. The page reloads when the panel is back.",
+  "업데이트가 이미 진행 중입니다.": "An update is already running.", "이미 최신 버전입니다.": "Already up to date.",
   "패널 설정": "Panel settings", "브라우저에 적용되는 표시 옵션과 보안 안내": "Display options for this browser", "메모리 상태 새로고침": "Refresh diagnostics",
   "화면 설정": "Display", "언어": "Language", "어두운 테마": "Dark theme", "브라우저에만 저장되는 화면 설정입니다.": "Saved in this browser only.",
   "다크 모드": "Dark mode", "계정 보안": "Account", "Go 패널 메모리·성능 진단": "Panel diagnostics",
@@ -286,6 +291,7 @@ export const EN = {
 const uptimeEn = (u) => u.replace(/(\d+)시간/, "$1h").replace(/(\d+)분/, "$1m").replace(/(\d+)초/, "$1s");
 const UPTIME = "(\\d+시간 \\d+분|\\d+분 \\d+초|\\d+초)";
 export const EN_PATTERNS = [
+  [/^(v[\d.]+)\(으\)로 업데이트$/, "Update to $1"],
   [/^(\d+)대 서버가 실행 중$/, "$1 running"],
   [/^전체 (\d+)대 중 중지 (\d+)대 · 서버 상태 확인$/, "$2 of $1 stopped"],
   [/^(\d+)대 등록$/, "$1 servers"],

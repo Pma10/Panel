@@ -130,6 +130,7 @@ sudo journalctl -u pconn -n 100 --no-pager
 
 - 전용 비권한 계정(`pconn`)과 `/var/lib/pconn` 데이터 폴더를 사용합니다. 서비스 이름 `pconn`은 기존 설치와의 호환을 위해 유지합니다.
 - 패널을 재시작·업데이트해도 Minecraft 서버는 멈추지 않습니다 (`KillMode=process`).
+- **원클릭 업데이트:** 설정 → 패널 업데이트에서 최신 릴리스를 설치합니다 (SHA-256 확인, 먼저 실행해 본 뒤 교체). 패널만 재시작되고 서버는 계속 돌아갑니다. 이 기능 이전에 설치했다면 아래 `update`를 한 번 실행해야 켜집니다.
 - 게시된 릴리스로 업데이트·롤백: `sudo bash scripts/pconnctl-linux.sh update vX.Y.Z` / `rollback`
 - Docker로 실행하려면 [`compose.yaml`](compose.yaml)과 [`.env.example`](.env.example)을 참고하세요.
 
