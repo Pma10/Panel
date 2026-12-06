@@ -4,7 +4,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-command -v go >/dev/null || { echo "Install Go 1.23 or newer first." >&2; exit 1; }
+command -v go >/dev/null || { echo "Install Go 1.24 or newer first." >&2; exit 1; }
 command -v sudo >/dev/null || { echo "sudo is required for the systemd installation." >&2; exit 1; }
 
 echo "[1/4] Static checks"

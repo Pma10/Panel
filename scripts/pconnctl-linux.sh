@@ -120,6 +120,14 @@ else
   [[ -x "$bin" && -f "$unit" ]] || { echo "No existing installation. Use 'install' first." >&2; exit 1; }
   # Snapshot the previously working executable before stopping any JVM.
   cp -p "$bin" "$previous"
+  # Servers outlive panel restarts and are reattached by the next panel, so
+  # systemd must stop only the panel process. Older units used control-group.
+  if [[ -f "$repo_root/deploy/pconn.service" ]]; then
+    install -m 0644 "$repo_root/deploy/pconn.service" "$unit"
+  else
+    sed -i 's/^KillMode=control-group$/KillMode=process/' "$unit"
+  fi
+  systemctl daemon-reload
 fi
 
 install -m 0755 "$tmp/pconn" "/opt/pconn/pconn.next"
