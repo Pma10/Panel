@@ -103,11 +103,11 @@ Linux용 `scripts/build-install-linux.sh`는 소스 코드 검사·테스트·�
 
 ```bash
 bash scripts/build-install-linux.sh
-sudo systemctl status pconn
-sudo journalctl -u pconn -n 100 --no-pager
+sudo systemctl status panel
+sudo journalctl -u panel -n 100 --no-pager
 ```
 
-실제 배포·업데이트 성공이 검증되지 않았으므로 **테스트 호스트에서 먼저 실행**하세요. 해당 버전의 정식 릴리스가 발행되면 `scripts/pconnctl-linux.sh`를 통해 다운로드·SHA-256 검증·이전 바이너리 복귀 절차를 사용할 수 있습니다.
+실제 배포·업데이트 성공이 검증되지 않았으므로 **테스트 호스트에서 먼저 실행**하세요. 해당 버전의 정식 릴리스가 발행되면 `scripts/panelctl-linux.sh`를 통해 다운로드·SHA-256 검증·이전 바이너리 복귀 절차를 사용할 수 있습니다.
 
 패널을 정상적으로 재시작할 때는 실행 중이던 JVM들을 잠시 종료한 뒤 이전 실행 상태에 따라 순차적으로 다시 실행하려고 합니다. 재시작 후 모든 서버가 정상적으로 열렸는지는 별도로 확인해야 합니다.
 
@@ -119,11 +119,11 @@ sudo journalctl -u pconn -n 100 --no-pager
 4. Java 서버를 실행하고 플러그인·월드 호환성을 확인합니다.
 5. 문제가 생기면 이전 JAR로 롤백할 수 있지만 **이 기능은 월드를 이전 상태로 되돌리지 않습니다**.
 
-Leaf, PmaPaper 등 수동 업로드 JAR에는 공식 자동 업데이트가 적용되지 않습니다.
+직접 업로드한 JAR에는 공식 자동 업데이트가 적용되지 않습니다.
 
 ## 6. 외부에서 관리자 패널에 접속하기
 
-기본 접속 주소 `127.0.0.1`은 **Panel이 실행된 컴퓨터 내부에서만** 접근할 수 있습니다. 외부 관리가 필요하면 HTTPS 리버스 프록시를 설치하고 `PANEL_PUBLIC_ORIGIN`을 실제 사용 도메인으로 지정하세요.
+기본 접속 주소 `127.0.0.1`은 **Panel이 실행된 컴퓨터 내부에서만** 접근할 수 있습니다. 외부에서 관리하려면 `PANEL_BIND_HOST=0.0.0.0`과 `PANEL_PUBLIC_ORIGIN`(브라우저에서 여는 주소)을 지정하세요. HTTP로도 동작하지만 HTTPS 리버스 프록시를 권장합니다.
 
 - 관리자 패널 HTTP 포트(기본 4173)는 직접 인터넷에 공개하지 마세요.
 - Minecraft 게임 포트와 관리자 패널 포트는 다릅니다. 방화벽에서 필요한 게임 포트만 외부에 노출하세요.

@@ -19,7 +19,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: gofmt -w *.go
-      - run: bash -n scripts/pconnctl-linux.sh scripts/verify-go.sh
+      - run: bash -n scripts/panelctl-linux.sh scripts/verify-go.sh
       - run: go vet ./...
       - run: go test -race -count=1 -timeout=180s ./...
 
@@ -52,15 +52,23 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          name="pconn"
-          if [ "$GOOS" = "windows" ]; then name="pconn.exe"; fi
+          name="panel"
+          if [ "$GOOS" = "windows" ]; then name="panel.exe"; fi
           go build -trimpath -ldflags="-s -w -X main.version=$RELEASE_TAG" -o "out/$name" .
           if [ "$GOOS" = "windows" ]; then
-            (cd out && zip -9 "pconn-$GOOS-$GOARCH.zip" "$name")
+            (cd out && zip -9 "panel-$GOOS-$GOARCH.zip" "$name")
           else
-            tar -C out -czf "out/pconn-$GOOS-$GOARCH.tar.gz" "$name"
+            tar -C out -czf "out/panel-$GOOS-$GOARCH.tar.gz" "$name"
           fi
-          rm "out/$name"
+          # shortcut: v1.0.0 installs update from pconn-* assets holding a "pconn" binary; drop once they have moved on.
+          legacy="pconn${name#panel}"
+          mv "out/$name" "out/$legacy"
+          if [ "$GOOS" = "windows" ]; then
+            (cd out && zip -9 "pconn-$GOOS-$GOARCH.zip" "$legacy")
+          else
+            tar -C out -czf "out/pconn-$GOOS-$GOARCH.tar.gz" "$legacy"
+          fi
+          rm "out/$legacy"
       - uses: actions/upload-artifact@v4
         with:
           name: binary-${{ matrix.os }}-${{ matrix.arch }}
@@ -83,7 +91,7 @@ jobs:
       - name: Generate SHA-256 checksums
         run: |
           cd dist
-          sha256sum pconn-* > SHA256SUMS
+          sha256sum panel-* pconn-* > SHA256SUMS
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

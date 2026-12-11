@@ -23,7 +23,7 @@ go vet ./...
 echo '[3/6] Race detector and integration tests...'
 CGO_ENABLED=1 go test -race -count=1 -timeout=120s ./...
 echo '[4/6] Build optimized Go binary...'
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$work/pconn" .
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$work/panel" .
 
 port="$(python3 - <<'PY'
 import socket
@@ -39,7 +39,7 @@ PANEL_PUBLIC_ORIGIN="http://127.0.0.1:$port" \
 PANEL_BIND_HOST='127.0.0.1' \
 PANEL_PORT="$port" \
 PANEL_DATA_DIR="$work/data" \
-"$work/pconn" > "$work/panel.log" 2>&1 &
+"$work/panel" > "$work/panel.log" 2>&1 &
 pid=$!
 ready='false'
 for _ in {1..50}; do

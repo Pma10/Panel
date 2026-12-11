@@ -18,7 +18,7 @@ let active = null;
 
 export function detectLanguage() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem("pconn-lang")); } catch {}
+  try { saved = JSON.parse(localStorage.getItem("panel-lang")); } catch {}
   if (LANGUAGES[saved]) return saved;
   const browser = String(navigator.language || "ko").slice(0, 2);
   return LANGUAGES[browser] ? browser : "en";
@@ -78,7 +78,7 @@ export function startI18n(lang) {
 }
 
 export function setLanguage(lang) {
-  try { localStorage.setItem("pconn-lang", JSON.stringify(lang)); } catch {}
+  try { localStorage.setItem("panel-lang", JSON.stringify(lang)); } catch {}
   location.reload();
 }
 

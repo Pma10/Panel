@@ -72,6 +72,9 @@ export const EN = {
   "먼저 서버를 생성하세요.": "Create a server first.", "서버 생성 후 JAR 파일을 업로드할 수 있습니다.": "Then upload its JAR file.",
   "실제 서버 파일 시스템": "Server files", "저장됨": "Saved", "수정됨": "Modified", "저장": "Save", "Ctrl+S 저장": "Ctrl+S to save",
   "저장하지 않은 변경 사항이 있습니다. 닫을까요?": "You have unsaved changes. Close anyway?",
+  "저장하지 않은 변경 사항": "Unsaved changes", "계속 편집": "Keep editing", "저장하지 않고 닫기": "Close without saving",
+  "열기": "Open", "편집": "Edit", "압축 풀기": "Extract", "받기": "Download", "이름 바꾸기": "Rename", "압축하기": "Compress",
+  "삭제": "Delete", "새 파일": "New file", "새 폴더": "New folder", "파일 업로드": "Upload files", "새로고침": "Refresh",
   "폴더는 다운로드할 수 없습니다. 파일을 선택하세요.": "Folders cannot be downloaded. Select files.",
   "같은 이름의 항목이 이미 있습니다.": "An item with that name already exists.", "완료되었습니다.": "Done.",
   "Monaco를 불러오지 못했습니다. 기본 편집기를 사용합니다.": "Could not load Monaco; using the basic editor.",
@@ -161,8 +164,8 @@ export const EN = {
   "메모리 로그 수": "Log lines in memory", "실시간 로그 연결": "Live log connections", "GC 실행 횟수": "GC cycles",
 
   // Create server
-  "새 서버 추가": "Add a server", "예: PvP Practice": "e.g. PvP Practice", "메모리 (MiB)": "Memory (MiB)", "서버 템플릿": "Server type",
-  "직접 JAR 업로드 (Leaf · PmaPaper 등)": "Upload my own JAR", "Paper · 공식 안정 빌드": "Paper · official stable build",
+  "새 서버 추가": "Add a server", "예: Survival": "e.g. Survival", "메모리 (MiB)": "Memory (MiB)", "서버 템플릿": "Server type",
+  "직접 JAR 업로드": "Upload my own JAR", "Paper · 공식 안정 빌드": "Paper · official stable build",
   "Purpur · 공식 빌드 (MD5 검증)": "Purpur · official build (MD5 verified)", "Leaf · GitHub 릴리스 (SHA-256 검증)": "Leaf · GitHub release (SHA-256 verified)",
   "Folia · 공식 안정 빌드": "Folia · official stable build", "Velocity · 프록시 (공식 안정 빌드)": "Velocity · proxy (official stable build)",
   "Minecraft 버전": "Minecraft version", "템플릿을 먼저 선택하세요": "Choose a server type first", "를 읽고 동의합니다.": " — I have read and agree.",
@@ -291,6 +294,7 @@ export const EN = {
 const uptimeEn = (u) => u.replace(/(\d+)시간/, "$1h").replace(/(\d+)분/, "$1m").replace(/(\d+)초/, "$1s");
 const UPTIME = "(\\d+시간 \\d+분|\\d+분 \\d+초|\\d+초)";
 export const EN_PATTERNS = [
+  [/^(\d+)개 삭제$/, "Delete $1 items"],
   [/^(v[\d.]+)\(으\)로 업데이트$/, "Update to $1"],
   [/^(\d+)대 서버가 실행 중$/, "$1 running"],
   [/^전체 (\d+)대 중 중지 (\d+)대 · 서버 상태 확인$/, "$2 of $1 stopped"],

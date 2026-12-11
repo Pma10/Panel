@@ -105,7 +105,7 @@ func (a *panelAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.Set("Content-Type", "text/javascript; charset=utf-8")
 		h.Set("Cache-Control", "no-store")
 		if r.Method == "GET" {
-			io.WriteString(w, "window.PCONN_API_BASE = window.location.origin;")
+			io.WriteString(w, "window.PANEL_API_BASE = window.location.origin;")
 		}
 		return
 	}

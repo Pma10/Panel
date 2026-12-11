@@ -11,6 +11,6 @@ dist/
 
 # Built binaries and test builds
 /panel
-/pconn
+/panel
 *.exe
 *.test

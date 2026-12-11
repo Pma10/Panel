@@ -59,9 +59,9 @@ func newUpdater() *updater { return &updater{restartCh: make(chan struct{}, 1)} 
 
 func releaseAssetName() string {
 	if runtime.GOOS == "windows" {
-		return "pconn-windows-" + runtime.GOARCH + ".zip"
+		return "panel-windows-" + runtime.GOARCH + ".zip"
 	}
-	return "pconn-" + runtime.GOOS + "-" + runtime.GOARCH + ".tar.gz"
+	return "panel-" + runtime.GOOS + "-" + runtime.GOARCH + ".tar.gz"
 }
 
 // newerVersion reports whether latest should replace current. Builds that
@@ -97,7 +97,7 @@ func selfUpdateBlocker() string {
 	}
 	probe, err := os.CreateTemp(filepath.Dir(exe), ".panel-update-probe-*")
 	if err != nil {
-		return "패널이 자기 실행 파일 폴더에 쓸 수 없습니다. 서비스 설치라면 scripts/pconnctl-linux.sh로 한 번 업데이트하면 이후부터 버튼으로 됩니다."
+		return "패널이 자기 실행 파일 폴더에 쓸 수 없습니다. 서비스 설치라면 scripts/panelctl-linux.sh로 한 번 업데이트하면 이후부터 버튼으로 됩니다."
 	}
 	name := probe.Name()
 	probe.Close()
@@ -236,11 +236,11 @@ func releaseDownloadAllowed(u *url.URL, first bool) bool {
 	return u.Host == "objects.githubusercontent.com" || u.Host == "release-assets.githubusercontent.com"
 }
 
-// extractBinary takes the single pconn executable out of a release archive.
+// extractBinary takes the single panel executable out of a release archive.
 func extractBinary(archive, dest string) error {
-	want := "pconn"
+	want := "panel"
 	if runtime.GOOS == "windows" {
-		want = "pconn.exe"
+		want = "panel.exe"
 	}
 	write := func(r io.Reader) error {
 		out, err := os.OpenFile(dest, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0755)

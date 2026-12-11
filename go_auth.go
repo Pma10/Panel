@@ -152,7 +152,7 @@ func (a *authenticator) originAllowed(r *http.Request) bool {
 }
 
 func (a *authenticator) cookie(token string) *http.Cookie {
-	return &http.Cookie{Name: "pconn_session", Value: token, Path: "/", HttpOnly: true, Secure: a.secure,
+	return &http.Cookie{Name: "panel_session", Value: token, Path: "/", HttpOnly: true, Secure: a.secure,
 		SameSite: http.SameSiteStrictMode, MaxAge: 8 * 3600}
 }
 
@@ -455,7 +455,7 @@ func (a *authenticator) resetPassword(username string) (string, error) {
 }
 
 func (a *authenticator) session(r *http.Request) (string, authSession, error) {
-	cookie, err := r.Cookie("pconn_session")
+	cookie, err := r.Cookie("panel_session")
 	if err != nil || len(cookie.Value) != 64 {
 		return "", authSession{}, apiError{401, "로그인해야 합니다."}
 	}
