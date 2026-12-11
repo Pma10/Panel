@@ -137,6 +137,8 @@ else
   systemctl daemon-reload
 fi
 
+# Start the panel again after a reboot (older installs never enabled it).
+systemctl enable "$name" >/dev/null 2>&1 || true
 install -m 0755 "$tmp/panel" "$bin.next"
 systemctl stop "$name" 2>/dev/null || true
 mv -f "$bin.next" "$bin"

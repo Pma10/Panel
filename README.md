@@ -83,7 +83,13 @@ No Docker, no database, no Node.js.
 
 **You need:** Java for your Minecraft version. [Go 1.24+](https://go.dev/dl/) only if you build from source.
 
-**Download** the archive for your system from [Releases](https://github.com/Pma10/Panel/releases) (`panel-linux-amd64.tar.gz`, `panel-linux-arm64.tar.gz`, `panel-windows-amd64.zip`), extract it and run `panel` / `panel.exe`.
+**Linux server, one line** (installs a systemd service and asks for an admin password; run it again to update):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Pma10/Panel/main/install.sh | sudo bash
+```
+
+**Or download** the archive for your system from [Releases](https://github.com/Pma10/Panel/releases) (`panel-linux-amd64.tar.gz`, `panel-linux-arm64.tar.gz`, `panel-windows-amd64.zip`), extract it and run `panel` / `panel.exe`.
 
 **Or build it:**
 
