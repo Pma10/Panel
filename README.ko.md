@@ -81,6 +81,12 @@ Docker도, 데이터베이스도, Node.js도 필요 없습니다.
 
 ## 빠른 시작
 
+**Linux 서버에 한 줄로 설치** (systemd 서비스로 설치하고 관리자 비밀번호를 묻습니다. 다시 실행하면 업데이트됩니다):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Pma10/Panel/main/install.sh | sudo bash
+```
+
 **준비물:** 서버 버전에 맞는 Java. [Releases](https://github.com/Pma10/Panel/releases)에서 받은 `panel` 실행 파일을 쓰거나, [Go 1.24+](https://go.dev/dl/)로 직접 빌드합니다.
 
 ```bash

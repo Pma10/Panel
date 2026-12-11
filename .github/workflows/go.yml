@@ -34,7 +34,7 @@ jobs:
       - name: Normalize Go source for static verification
         run: gofmt -w *.go
       - name: Validate shell installers
-        run: bash -n scripts/panelctl-linux.sh scripts/verify-go.sh
+        run: bash -n install.sh scripts/panelctl-linux.sh scripts/verify-go.sh
       - name: Vet
         run: go vet ./...
       - name: Test
