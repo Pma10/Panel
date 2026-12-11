@@ -15,12 +15,12 @@ echo "[3/4] Single binary build"
 build_dir="$(mktemp -d)"
 trap 'rm -rf "$build_dir"' EXIT
 version="$(git -C "$(dirname "$0")/.." describe --tags --always --dirty 2>/dev/null || echo dev)"
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$version" -o "$build_dir/pconn" .
-"$build_dir/pconn" --version
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$version" -o "$build_dir/panel" .
+"$build_dir/panel" --version
 
 echo "[4/4] systemd install or safe update"
-if sudo test -x /opt/pconn/pconn; then
-  sudo bash scripts/pconnctl-linux.sh update-local "$build_dir/pconn"
+if sudo test -x /opt/panel/panel; then
+  sudo bash scripts/panelctl-linux.sh update-local "$build_dir/panel"
 else
-  sudo bash scripts/pconnctl-linux.sh install-local "$build_dir/pconn"
+  sudo bash scripts/panelctl-linux.sh install-local "$build_dir/panel"
 fi

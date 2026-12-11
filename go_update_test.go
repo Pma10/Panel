@@ -46,7 +46,7 @@ func TestReleaseDownloadAllowed(t *testing.T) {
 			t.Errorf("%s first=%v: got %v", raw, first, got)
 		}
 	}
-	check("https://github.com/Pma10/Panel/releases/download/v1.0.0/pconn-linux-amd64.tar.gz", true, true)
+	check("https://github.com/Pma10/Panel/releases/download/v1.0.0/panel-linux-amd64.tar.gz", true, true)
 	check("https://github.com/someone/else/releases/download/v1/x", true, false)
 	check("http://github.com/Pma10/Panel/releases/download/v1/x", true, false)
 	check("https://release-assets.githubusercontent.com/x", false, true)
@@ -56,10 +56,10 @@ func TestReleaseDownloadAllowed(t *testing.T) {
 
 func TestExtractBinary(t *testing.T) {
 	dir := t.TempDir()
-	name, payload := "pconn", []byte("binary")
+	name, payload := "panel", []byte("binary")
 	archive := filepath.Join(dir, "release.tar.gz")
 	if runtime.GOOS == "windows" {
-		name, archive = "pconn.exe", filepath.Join(dir, "release.zip")
+		name, archive = "panel.exe", filepath.Join(dir, "release.zip")
 		f, _ := os.Create(archive)
 		zw := zip.NewWriter(f)
 		w, _ := zw.Create("README.md")
@@ -101,7 +101,7 @@ func TestApplyInstallsVerifiedRelease(t *testing.T) {
 		t.Skip("builds a panel binary")
 	}
 	dir := t.TempDir()
-	exe := filepath.Join(dir, "pconn")
+	exe := filepath.Join(dir, "panel")
 	if runtime.GOOS == "windows" {
 		exe += ".exe"
 	}
@@ -114,13 +114,13 @@ func TestApplyInstallsVerifiedRelease(t *testing.T) {
 	var archive bytes.Buffer
 	if runtime.GOOS == "windows" {
 		zw := zip.NewWriter(&archive)
-		w, _ := zw.Create("pconn.exe")
+		w, _ := zw.Create("panel.exe")
 		w.Write(binary)
 		zw.Close()
 	} else {
 		gz := gzip.NewWriter(&archive)
 		tw := tar.NewWriter(gz)
-		tw.WriteHeader(&tar.Header{Name: "pconn", Mode: 0755, Size: int64(len(binary)), Typeflag: tar.TypeReg})
+		tw.WriteHeader(&tar.Header{Name: "panel", Mode: 0755, Size: int64(len(binary)), Typeflag: tar.TypeReg})
 		tw.Write(binary)
 		tw.Close()
 		gz.Close()

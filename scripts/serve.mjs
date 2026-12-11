@@ -48,7 +48,7 @@ export function createStaticServer(root = process.cwd()) {
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff"
       });
-      res.end(req.method === "HEAD" ? undefined : 'window.PCONN_API_BASE = "";');
+      res.end(req.method === "HEAD" ? undefined : 'window.PANEL_API_BASE = "";');
       return;
     }
     if (!isPublicPath(pathname)) {

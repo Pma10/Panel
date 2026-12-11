@@ -101,7 +101,7 @@ func run() (restart bool, err error) {
 		return false, errors.New("PANEL_PUBLIC_ORIGIN must be scheme://host[:port], without path, query or credentials")
 	}
 	if host != "127.0.0.1" && host != "::1" && host != "localhost" && !strings.HasPrefix(origin, "https://") {
-		return false, errors.New("public bind requires an HTTPS reverse proxy")
+		log.Print("Warning: the panel is reachable from other machines over plain HTTP; passwords and sessions are sent unencrypted. An HTTPS reverse proxy is recommended.")
 	}
 	if password := os.Getenv("PANEL_ADMIN_PASSWORD"); password != "" && len(password) < 12 {
 		return false, errors.New("PANEL_ADMIN_PASSWORD must be 12 or more characters (or unset it and create an account in the browser)")

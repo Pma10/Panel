@@ -46,20 +46,20 @@ const getStore = (key, fallback) => {
 };
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
 const state = {
-  route: routeFromHash(location.hash), selectedId: "pvpconnect",
+  route: routeFromHash(location.hash), selectedId: "survival",
   servers: structuredClone(DEMO_SERVERS), logs: replaceLogHistory(DEMO_LOGS), activity: [...DEMO_ACTIVITY],
   schedules: [...DEMO_SCHEDULES], mode: apiEnabled ? "live" : "demo",
   loading: apiEnabled, apiError: "", logError: "", logLoading: false,
   authenticated: !apiEnabled, authLoading: apiEnabled, authError: "", username:"", setupRequired:false, users:[],
   javaInstalls:null, javaLoading:false, plugins:{source:"modrinth",query:"",results:null,searching:false,installed:[],installing:"",gameVersion:""}, fileSelection:new Set(), fileAnchor:-1, stickLogs:true,
-  commandHistory:getStore("pconn-command-history",[]), commandIndex:-1,
+  commandHistory:getStore("panel-command-history",[]), commandIndex:-1,
   query: "", serverQuery: "", serverPage: 0, serverStatus: "all", fileQuery: "", filePath: apiEnabled?"":"/home/minecraft/server", selectedFile: "",
   fileEntries: [], fileLoading:false, fileText:"", backups:[], backupLoading:false, viewRequest:0, viewError:"",
   network:[], startupLive:null, health:null, audit:[], diagnostics:null, viewLoading:false,
-  level: "all", autoScroll: true, command: "", theme: getStore("pconn-theme", "light"),
+  level: "all", autoScroll: true, command: "", theme: getStore("panel-theme", "light"),
   modal: null, paletteQuery: "", mobileMenu: false,
-  startup: getStore("pconn-startup", { executable: "java", directory: "/srv/minecraft/main", memory: "10240", timeout: "30", arguments: "-Xms4G -Xmx10G -jar pma-paper.jar nogui", autoRestart: true }),
-  settings: getStore("pconn-settings", { panelName: "Panel", timezone: "Asia/Seoul", sessionHours: "24", retention: "7", audit: true })
+  startup: getStore("panel-startup", { executable: "java", directory: "/srv/minecraft/main", memory: "10240", timeout: "30", arguments: "-Xms4G -Xmx10G -jar paper.jar nogui", autoRestart: true }),
+  settings: getStore("panel-settings", { panelName: "Panel", timezone: "Asia/Seoul", sessionHours: "24", retention: "7", audit: true })
 };
 document.documentElement.dataset.theme = state.theme === "dark" ? "dark" : "light";
 let toastTimer = null, logClose = null, logRenderTimer = null;
@@ -94,7 +94,7 @@ function renderSidebar() {
     <nav class="nav-group" style="margin-top:15px">${sectionNav("server")}</nav>
     <hr class="side-rule" /><div class="side-caption">관리</div>
     <nav class="nav-group">${sectionNav("admin")}</nav>
-    <div class="user-summary"><span class="avatar">${h((state.mode==="demo"?"P":state.username||"?").slice(0,1).toUpperCase())}</span><span><strong>${state.mode==="demo"?"Pma":h(state.username)}</strong><small>${state.mode==="demo"?"소유자 · 미리보기":"로그인 계정"}</small></span>${apiEnabled?`<button class="icon-button" data-action="logout" title="로그아웃" aria-label="로그아웃">${icon("power","small")}</button>`:""}</div>
+    <div class="user-summary"><span class="avatar">${h((state.mode==="demo"?"A":state.username||"?").slice(0,1).toUpperCase())}</span><span><strong>${state.mode==="demo"?"admin":h(state.username)}</strong><small>${state.mode==="demo"?"소유자 · 미리보기":"로그인 계정"}</small></span>${apiEnabled?`<button class="icon-button" data-action="logout" title="로그아웃" aria-label="로그아웃">${icon("power","small")}</button>`:""}</div>
   </aside>`;
 }
 function renderChrome() {
@@ -104,7 +104,7 @@ function renderChrome() {
     <header class="topbar"><div class="crumbs"><a href="#/dashboard">Panel</a><span>/</span><span class="current">${h(routeTitle())}</span></div>
       <div class="top-actions">${state.mode === "demo" ? '<span class="demo-ribbon">예시 데이터</span>' : ""}
       <button class="global-search" data-action="palette" aria-label="기능 검색">${icon("search", "small")}<span>기능 검색</span><kbd class="keycap">⌘ K</kbd></button>
-      ${state.mode === "demo" ? `<button class="icon-button" data-action="show-notifications" aria-label="알림">${icon("bell")}</button>` : ""}<span class="top-avatar" title="${h(state.mode==="demo"?"Pma":state.username)}">${h((state.mode==="demo"?"P":state.username||"?").slice(0,1).toUpperCase())}</span></div>
+      ${state.mode === "demo" ? `<button class="icon-button" data-action="show-notifications" aria-label="알림">${icon("bell")}</button>` : ""}<span class="top-avatar" title="${h(state.mode==="demo"?"admin":state.username)}">${h((state.mode==="demo"?"A":state.username||"?").slice(0,1).toUpperCase())}</span></div>
     </header>
     <nav class="mobile-tabbar" aria-label="모바일 주요 탐색">
       ${[["dashboard","대시보드","grid"],["servers","서버","server"],["console","콘솔","terminal"],["settings","설정","gear"]].map(([route,title,glyph]) =>
@@ -336,7 +336,7 @@ function rememberCommand(value) {
   list.push(value);
   state.commandHistory = list.slice(-50);
   state.commandIndex = -1;
-  store("pconn-command-history", state.commandHistory);
+  store("panel-command-history", state.commandHistory);
 }
 
 function renderUnconnected(title, details) {
@@ -1047,14 +1047,14 @@ function modalBody() {
       <h2 id="modal-title">새 서버 추가</h2>
       ${state.mode==="demo"?"<p>추가되는 서버는 예시 목록에만 반영됩니다.</p>":""}
       <div class="stack"><div class="form-group"><label for="new-server-name">서버 이름</label>
-        <input id="new-server-name" name="server-name" class="field" maxlength="64" required placeholder="예: PvP Practice"></div>
+        <input id="new-server-name" name="server-name" class="field" maxlength="64" required placeholder="예: Survival"></div>
       <div class="field-grid">
         <div class="form-group"><label for="new-server-port">접속 포트</label><input id="new-server-port" name="server-port" class="field" type="number" min="1024" max="65535" required value="25565"></div>
         <div class="form-group"><label for="new-server-memory">메모리 (MiB)</label><input id="new-server-memory" name="server-memory" class="field" type="number" min="512" max="32768" required value="2048"></div>
       </div>
       <div class="form-group"><label for="new-server-template">서버 템플릿</label>
         <select id="new-server-template" name="server-template" class="select">
-          <option value="manual">직접 JAR 업로드 (Leaf · PmaPaper 등)</option>
+          <option value="manual">직접 JAR 업로드</option>
           ${state.mode==="live"?'<option value="paper">Paper · 공식 안정 빌드</option><option value="purpur">Purpur · 공식 빌드 (MD5 검증)</option>'+
             '<option value="leaf">Leaf · GitHub 릴리스 (SHA-256 검증)</option><option value="folia">Folia · 공식 안정 빌드</option>'+
             '<option value="velocity">Velocity · 프록시 (공식 안정 빌드)</option>':''}
@@ -1156,10 +1156,14 @@ function render() {
     content = `<div class="card empty-state">${icon("alert","large")}<strong>서버 연결에 실패했습니다</strong><p>${h(state.apiError)}</p>
       <button class="btn" style="margin-top:18px" data-action="api-retry">다시 시도</button></div>`;
   } else content = renderPage();
+  const sideScroll = $("#sidebar")?.scrollTop || 0;
+  closeFileMenu();
   app.innerHTML = `<div class="app-shell">${renderSidebar()}<div class="main-shell">${renderChrome()}
     <main class="page ${state.route==="console"?"console-page":""} ${state.route!==lastRenderedRoute?"route-enter":""}" id="main-content">${content}
       ${state.route!=="console"?`<div class="footer">Panel · ${state.mode==="demo"?"프런트엔드 시연":"서버 관리"} · <a href="https://github.com/Pma10/Panel" target="_blank" rel="noopener noreferrer">GitHub</a></div>`:""}
     </main></div></div><div id="modal-root">${modalBody()}</div><div id="toast-root" aria-live="polite"></div>`;
+  const side = $("#sidebar");
+  if (side) side.scrollTop = sideScroll;
   if (state.modal?.kind === "file-editor") mountEditor();
   lastRenderedRoute = state.route;
   if (state.route === "console") scrollLogs(state.autoScroll);
@@ -1335,7 +1339,7 @@ function mockActionMessage(action) {
 function exportLogs() {
   const entries = filterLogs(state.logs,state.query,state.level);
   const rows = entries.map((row) => "["+row.time+" "+row.level+"] "+row.message.replace(/\x1b\[[0-9;]*[A-Za-z]/g,""));
-  downloadText("pconn-"+state.selectedId+"-console.log",rows.join("\n")+"\n");
+  downloadText("panel-"+state.selectedId+"-console.log",rows.join("\n")+"\n");
   toast("표시된 로그를 파일로 내보냈습니다.");
 }
 async function sendCommand() {
@@ -1588,9 +1592,62 @@ window.addEventListener("hashchange", async () => {
   connectLogStream();refreshRouteData(); window.scrollTo({top:0,behavior:"auto"});
 });
 function closeModal() {
-  if (state.modal?.kind==="file-editor" && state.modal.dirty && !confirm(translate("저장하지 않은 변경 사항이 있습니다. 닫을까요?"))) return;
+  if (state.modal?.kind==="file-editor" && state.modal.dirty) { askDiscard(); return; }
   setModal(null);
 }
+// Shown over the editor without re-rendering it, so unsaved text stays put.
+function askDiscard() {
+  if ($("#discard-dialog")) return;
+  const el = document.createElement("div");
+  el.className = "modal-scrim"; el.id = "discard-dialog";
+  el.innerHTML = '<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="discard-title"><h2 id="discard-title">저장하지 않은 변경 사항</h2>'+
+    '<p>저장하지 않은 변경 사항이 있습니다. 닫을까요?</p><div class="modal-actions">'+
+    '<button type="button" class="btn" data-discard="0">계속 편집</button><button type="button" class="btn danger" data-discard="1">저장하지 않고 닫기</button></div></div>';
+  const done = (discard) => { el.remove(); document.removeEventListener("keydown", onKey, true); if (discard) setModal(null); };
+  const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } };
+  el.addEventListener("click", (e) => { const b = e.target.closest("[data-discard]"); if (b) done(b.dataset.discard === "1"); else if (e.target === el) done(false); });
+  document.addEventListener("keydown", onKey, true);
+  document.body.append(el);
+  el.querySelector('[data-discard="0"]').focus();
+}
+// File tab right-click menu; items reuse the toolbar/row actions.
+function closeFileMenu() { $("#file-menu")?.remove(); }
+function openFileMenu(event) {
+  const row = event.target.closest("[data-file]");
+  if (row && !state.fileSelection.has(row.dataset.file)) selectFile(row.dataset.file);
+  const names = row ? [...state.fileSelection] : [];
+  const item = (label, action, name = "", danger = false) =>
+    '<button type="button" class="context-item'+(danger?' danger':'')+'" role="menuitem" data-action="'+action+'"'+(name?' data-name="'+h(name)+'"':'')+'>'+label+'</button>';
+  let items;
+  if (names.length === 1) {
+    const name = names[0], entry = state.fileEntries.find(f => f.name === name), folder = entry?.type === "folder";
+    items = item(folder ? "열기" : "편집", "file-open", name)+
+      (/\.zip$/i.test(name) ? item("압축 풀기", "file-extract", name) : "")+
+      (folder ? "" : item("받기", "file-download", name))+
+      item("이름 바꾸기", "file-rename", name)+item("압축하기", "file-compress")+
+      '<hr>'+item("삭제", "file-delete", name, true);
+  } else if (names.length > 1) {
+    items = item("받기", "file-download-selected")+item("압축하기", "file-compress")+'<hr>'+item(names.length+"개 삭제", "file-delete-selected", "", true);
+  } else {
+    items = item("새 파일", "file-new-file")+item("새 폴더", "file-new-folder")+item("파일 업로드", "file-upload")+'<hr>'+item("새로고침", "file-refresh");
+  }
+  closeFileMenu();
+  const menu = document.createElement("div");
+  menu.className = "context-menu"; menu.id = "file-menu"; menu.setAttribute("role", "menu");
+  menu.innerHTML = items;
+  document.body.append(menu);
+  const r = menu.getBoundingClientRect();
+  menu.style.left = Math.max(4, Math.min(event.clientX, innerWidth - r.width - 4)) + "px";
+  menu.style.top = Math.max(4, Math.min(event.clientY, innerHeight - r.height - 4)) + "px";
+  menu.querySelector("button")?.focus();
+}
+document.addEventListener("contextmenu", (event) => {
+  if (state.route !== "files" || state.mode !== "live" || !event.target.closest("#file-dropzone") || event.target.closest("[data-file-up],input")) return;
+  event.preventDefault();
+  openFileMenu(event);
+});
+window.addEventListener("resize", closeFileMenu);
+document.addEventListener("scroll", closeFileMenu, true);
 const typingTarget = (el) => el && (el.isContentEditable || ["INPUT","TEXTAREA","SELECT"].includes(el.tagName));
 function fileShortcut(event) {
   if (state.route!=="files" || state.mode!=="live" || state.modal || typingTarget(event.target)) return false;
@@ -1619,6 +1676,7 @@ document.addEventListener("keydown",(event) => {
     }
   }
   // Escape inside Monaco closes its own widgets (find, suggest) first.
+  if (event.key==="Escape" && $("#file-menu")) {closeFileMenu();return;}
   if (event.key==="Escape" && state.modal && !event.target?.closest?.(".monaco-editor")) {event.preventDefault();closeModal();return;}
   if (fileShortcut(event)) { event.preventDefault(); return; }
   if (event.target?.id==="console-command" && (event.key==="ArrowUp" || event.key==="ArrowDown")) {
@@ -1767,6 +1825,7 @@ document.addEventListener("change",async(event) => {
   }
 });
 document.addEventListener("click",async(event) => {
+  closeFileMenu();
   const row = event.target.closest("[data-file]");
   if (row && state.route==="files" && !event.target.closest("button,input,a")) { selectFile(row.dataset.file,event); return; }
   const target = event.target.closest("[data-action]");if (!target) return;
@@ -1941,10 +2000,10 @@ document.addEventListener("click",async(event) => {
   if (action==="audit-export"){
     const rows=state.mode==="demo"?DEMO_AUDIT.map(x=>[x.time,x.action,x.actor,x.target].join(" | ")):
       (state.audit||[]).map(x=>[x.time,x.action,x.serverId||"패널"].join(" | "));
-    downloadText("pconn-audit.txt",rows.join("\n"));toast("감사 기록을 내보냈습니다.");return;
+    downloadText("panel-audit.txt",rows.join("\n"));toast("감사 기록을 내보냈습니다.");return;
   }
   if (action==="theme-toggle"){
-    state.theme=state.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=state.theme;store("pconn-theme",state.theme);render();return;
+    state.theme=state.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=state.theme;store("panel-theme",state.theme);render();return;
   }
   if (action==="show-notifications"){setModal({kind:"notice",title:"알림",description:"현재 확인할 새 알림이 없습니다. 실제 서버 알림은 API 연동 이후 제공됩니다.",
     confirmLabel:"닫기",confirmAction:"modal-close"});return;}
@@ -2134,7 +2193,7 @@ document.addEventListener("submit",async(event) => {
     const input={executable:String(d.get("executable")||""),directory:String(d.get("directory")||""),
       memory:String(d.get("memory")||""),timeout:String(d.get("timeout")||""),
       arguments:String(d.get("arguments")||""),autoRestart:d.has("autoRestart")};
-    if(state.mode==="demo"){state.startup=input;store("pconn-startup",input);toast("예시 시작 설정만 브라우저에 저장했습니다.");}
+    if(state.mode==="demo"){state.startup=input;store("panel-startup",input);toast("예시 시작 설정만 브라우저에 저장했습니다.");}
     else{
       try{
         await apiRequest("/servers/"+encodeURIComponent(state.selectedId)+"/startup",{
@@ -2152,7 +2211,7 @@ document.addEventListener("submit",async(event) => {
     const d=new FormData(form);
     const values={panelName:String(d.get("panelName")||"Panel"),timezone:String(d.get("timezone")||"Asia/Seoul"),
       sessionHours:String(d.get("sessionHours")||"24"),retention:String(d.get("retention")||"7"),audit:state.settings.audit};
-    state.settings=values;store("pconn-settings",values);toast("화면 미리보기 설정을 브라우저에 저장했습니다. 서버 정책은 변경되지 않았습니다.");return;
+    state.settings=values;store("panel-settings",values);toast("화면 미리보기 설정을 브라우저에 저장했습니다. 서버 정책은 변경되지 않았습니다.");return;
   }
   if(form.id==="schedule-form"){
     const d=new FormData(form);const name=String(d.get("schedule-name")||"").trim();
@@ -2208,7 +2267,7 @@ document.addEventListener("submit",async(event) => {
 const currentLanguage = detectLanguage();
 startI18n(currentLanguage);
 render();
-window.addEventListener("pconn-session-expired",()=>{
+window.addEventListener("panel-session-expired",()=>{
   if(!apiEnabled)return;
   stopPolling();state.authenticated=false;
   state.authError="세션이 만료됐습니다. 다시 로그인하세요.";

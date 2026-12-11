@@ -74,12 +74,12 @@ test("switching servers loads only selected log history and closes the old SSE s
   ui.state.route="console";
   await ui.loadFromApi();
   assert.equal(ui.state.logs[0].message,"MAIN-ONLY");
-  assert.equal(streams.at(-1).id,"pvpconnect");
+  assert.equal(streams.at(-1).id,"survival");
 
   await ui.switchSelectedServer("staging","console");
   assert.equal(ui.state.selectedId,"staging");
   assert.deepEqual(Array.from(ui.state.logs,e=>e.message),["STAGING-ONLY"]);
-  assert.ok(streams.some(x=>x.id==="pvpconnect"&&x.closed));
+  assert.ok(streams.some(x=>x.id==="survival"&&x.closed));
   assert.equal(streams.at(-1).id,"staging");
 });
 
@@ -96,11 +96,11 @@ test("late server responses are discarded after selecting another server",async(
   });
   await ui.loadFromApi();
   const older=ui.switchSelectedServer("staging","overview");
-  const newer=ui.switchSelectedServer("pvpconnect","overview");
+  const newer=ui.switchSelectedServer("survival","overview");
   await newer;
   unblock();
   await older;
-  assert.equal(ui.state.selectedId,"pvpconnect");
+  assert.equal(ui.state.selectedId,"survival");
   assert.deepEqual(Array.from(ui.state.logs,e=>e.message),["CURRENT"]);
 });
 

@@ -34,10 +34,10 @@ jobs:
       - name: Normalize Go source for static verification
         run: gofmt -w *.go
       - name: Validate shell installers
-        run: bash -n scripts/pconnctl-linux.sh scripts/verify-go.sh
+        run: bash -n scripts/panelctl-linux.sh scripts/verify-go.sh
       - name: Vet
         run: go vet ./...
       - name: Test
         run: go test -race -count=1 ./...
       - name: Compile Linux binary
-        run: go build -trimpath -ldflags="-s -w" -o /tmp/pconn-go .
+        run: go build -trimpath -ldflags="-s -w" -o /tmp/panel-go .

@@ -2,7 +2,7 @@
  * Same-origin API adapter for the managed Minecraft backend.
  * The static preview has no API and deliberately stays in demo mode.
  */
-const configuredBase = typeof window === "undefined" ? "" : window.PCONN_API_BASE;
+const configuredBase = typeof window === "undefined" ? "" : window.PANEL_API_BASE;
 export const apiEnabled = typeof configuredBase === "string" && configuredBase.length > 0;
 const base = apiEnabled ? configuredBase.replace(/\/+$/,"") : "";
 let csrfToken = "";
@@ -28,7 +28,7 @@ export async function apiRequest(path,{method="GET",body,headers={},timeoutMs=20
     if(response.status===401){
       setCsrf("");
       if(path!=="/auth/session" && path!=="/auth/login" && typeof window!=="undefined" && typeof Event!=="undefined"){
-        window.dispatchEvent(new Event("pconn-session-expired"));
+        window.dispatchEvent(new Event("panel-session-expired"));
       }
     }
     const error=new Error(message?.message||"API 요청 실패 ("+response.status+")");

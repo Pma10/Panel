@@ -83,7 +83,7 @@ No Docker, no database, no Node.js.
 
 **You need:** Java for your Minecraft version. [Go 1.24+](https://go.dev/dl/) only if you build from source.
 
-**Download** the archive for your system from [Releases](https://github.com/Pma10/Panel/releases) (`pconn-linux-amd64.tar.gz`, `pconn-linux-arm64.tar.gz`, `pconn-windows-amd64.zip`), extract it and run `pconn` / `pconn.exe`.
+**Download** the archive for your system from [Releases](https://github.com/Pma10/Panel/releases) (`panel-linux-amd64.tar.gz`, `panel-linux-arm64.tar.gz`, `panel-windows-amd64.zip`), extract it and run `panel` / `panel.exe`.
 
 **Or build it:**
 
@@ -100,9 +100,9 @@ go build -trimpath -ldflags="-s -w" -o panel .
 4. **Start**, wait for `Done` in the **Console**, and connect.
 
 > [!TIP]
-> By default the panel only accepts connections from the machine it runs on. To manage it from elsewhere, put an [HTTPS reverse proxy](docs/go-backend.md) in front of it.
+> By default the panel only accepts connections from the machine it runs on. To manage it from elsewhere, set `PANEL_BIND_HOST=0.0.0.0` and `PANEL_PUBLIC_ORIGIN` to the address you open in the browser (e.g. `http://203.0.113.5:4173`). Plain HTTP works, but an [HTTPS reverse proxy](docs/go-backend.md) is recommended.
 
-**Forgot a password?** Stop the panel and run `pconn --reset-password <username>` (with the same `PANEL_DATA_DIR`). It prints a new random password.
+**Forgot a password?** Stop the panel and run `panel --reset-password <username>` (with the same `PANEL_DATA_DIR`). It prints a new random password.
 
 ## Configuration
 
@@ -111,8 +111,8 @@ All settings are environment variables, and all of them are optional.
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
 | `PANEL_PORT` | `4173` | Port of the web UI |
-| `PANEL_BIND_HOST` | `127.0.0.1` | Listen address. Anything but loopback requires an HTTPS origin |
-| `PANEL_PUBLIC_ORIGIN` | `http://127.0.0.1:4173` | Exact address the browser uses (your reverse proxy URL) |
+| `PANEL_BIND_HOST` | `127.0.0.1` | Listen address. `0.0.0.0` to allow other machines |
+| `PANEL_PUBLIC_ORIGIN` | `http://127.0.0.1:4173` | Exact address the browser uses (e.g. `http://203.0.113.5:4173` or your HTTPS domain) |
 | `PANEL_DATA_DIR` | `./.panel-data` | Servers, worlds, backups, accounts and audit log |
 | `PANEL_JAVA_BIN` | `java` | Java used when a server does not pick its own |
 | `PANEL_ADMIN_PASSWORD` | — | Creates an `admin` account when none exists. Required on the first start when the panel is reachable from other machines |
@@ -124,14 +124,14 @@ All settings are environment variables, and all of them are optional.
 # test → build → install as a systemd service (or update an existing install)
 bash scripts/build-install-linux.sh
 
-sudo systemctl status pconn
-sudo journalctl -u pconn -n 100 --no-pager
+sudo systemctl status panel
+sudo journalctl -u panel -n 100 --no-pager
 ```
 
-- Runs as a dedicated unprivileged `pconn` user with data in `/var/lib/pconn`.
+- Runs as a dedicated unprivileged `panel` user with data in `/var/lib/panel`.
 - Restarting or updating the panel does not stop Minecraft servers (`KillMode=process`).
 - **One-click update:** Settings → Panel update installs the latest release (SHA-256 checked, test-run first) and restarts the panel; servers keep running. Installs made before this feature need one `update` run below to enable it.
-- Update or roll back to a published release: `sudo bash scripts/pconnctl-linux.sh update vX.Y.Z` / `rollback`.
+- Update or roll back to a published release: `sudo bash scripts/panelctl-linux.sh update vX.Y.Z` / `rollback`.
 - For Docker, see [`compose.yaml`](compose.yaml) and [`.env.example`](.env.example).
 
 ## Documentation
@@ -162,7 +162,7 @@ The backend uses only the Go standard library; the frontend is plain JavaScript 
 > [!WARNING]
 > **Only run JARs and plugins you trust.** Servers run with the same OS account as the panel, with no per-server Docker or cgroup isolation. Every account has full rights, including changing launch commands.
 
-- Do not expose the panel port (4173) to the internet directly; use an HTTPS reverse proxy. It is separate from the Minecraft game port.
+- Over plain HTTP, passwords travel unencrypted. For access over the internet, an HTTPS reverse proxy is recommended. The panel port (4173) is separate from the Minecraft game port.
 - Backups work while the server runs; restoring needs a stopped server. Keep important worlds outside the panel's data folder too.
 - Not included yet: per-account permissions or 2FA, SFTP, multiple nodes, off-site backups, TPS/MSPT tracking.
 

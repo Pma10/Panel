@@ -43,7 +43,7 @@ API 규격은 `src/api.js`가 기준이며 브라우저는 같은 출처의 `/ap
 ## 배포, 업데이트 및 복구
 
 1. 소스에서 검사·빌드: `bash scripts/build-install-linux.sh`
-2. 릴리스가 실제 존재할 때만: `sudo bash scripts/pconnctl-linux.sh update vX.Y.Z`
+2. 릴리스가 실제 존재할 때만: `sudo bash scripts/panelctl-linux.sh update vX.Y.Z`
 3. 새 바이너리의 SHA-256과 버전 확인 후 기존 바이너리 보관
 4. 기존 패널 정상 종료 → 실행 중인 Java 서버 목록 보존
 5. 새 패널 기동 → 실행 중이던 서버에 다시 연결 (서버는 패널 교체 중에도 계속 실행)
@@ -57,7 +57,7 @@ API 규격은 `src/api.js`가 기준이며 브라우저는 같은 출처의 `/ap
 go vet ./...
 go test -count=1 ./...
 go test -race -count=1 ./...
-go build -trimpath -o pconn .
+go build -trimpath -o panel .
 bash scripts/verify-go.sh
 ```
 

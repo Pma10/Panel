@@ -5,17 +5,21 @@ umask 077
 
 action="${1:-}"
 tag="${2:-}"
-bin="/opt/pconn/pconn"
-previous="/opt/pconn/pconn.previous"
-unit="/etc/systemd/system/pconn.service"
-env_file="/etc/pconn/panel.env"
-data_dir="/var/lib/pconn"
+# Installs from v1.0.0 and earlier used the "pconn" names (service, user,
+# folders); they keep them and are updated in place.
+name=panel
+if [[ ! -e /etc/systemd/system/panel.service && -e /etc/systemd/system/pconn.service ]]; then name=pconn; fi
+bin="/opt/$name/$name"
+previous="$bin.previous"
+unit="/etc/systemd/system/$name.service"
+env_file="/etc/$name/panel.env"
+data_dir="/var/lib/$name"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
-  printf 'Usage: sudo bash scripts/pconnctl-linux.sh {install|update} vX.Y.Z\n'
-  printf '       sudo bash scripts/pconnctl-linux.sh {install-local|update-local} /path/to/pconn\n'
-  printf '       sudo bash scripts/pconnctl-linux.sh {rollback|status}\n'
+  printf 'Usage: sudo bash scripts/panelctl-linux.sh {install|update} vX.Y.Z\n'
+  printf '       sudo bash scripts/panelctl-linux.sh {install-local|update-local} /path/to/panel\n'
+  printf '       sudo bash scripts/panelctl-linux.sh {rollback|status}\n'
   exit 2
 }
 local_binary=""
@@ -26,8 +30,8 @@ case "$action" in
   *) usage ;;
 esac
 if [[ "$action" == status ]]; then
-  systemctl --no-pager status pconn || true
-  [[ -x "$bin" ]] && runuser -u pconn -- "$bin" --version || true
+  systemctl --no-pager status "$name" || true
+  [[ -x "$bin" ]] && runuser -u "$name" -- "$bin" --version || true
   exit 0
 fi
 [[ $EUID -eq 0 ]] || { echo "Run this command with sudo." >&2; exit 1; }
@@ -51,15 +55,15 @@ health() {
 
 if [[ "$action" == rollback ]]; then
   [[ -f "$previous" ]] || { echo "No previous binary is available." >&2; exit 1; }
-  systemctl stop pconn || true
-  [[ -f "$bin" ]] && cp -p "$bin" "/opt/pconn/pconn.failed" || true
+  systemctl stop "$name" || true
+  [[ -f "$bin" ]] && cp -p "$bin" "$bin.failed" || true
   cp -p "$previous" "$bin"
-  systemctl start pconn
+  systemctl start "$name"
   if ! health; then
-    echo "Rollback service did not become healthy; inspect journalctl -u pconn." >&2
+    echo "Rollback service did not become healthy; inspect journalctl -u $name." >&2
     exit 1
   fi
-  echo "Rollback successful: $(runuser -u pconn -- "$bin" --version)"
+  echo "Rollback successful: $(runuser -u "$name" -- "$bin" --version)"
   exit 0
 fi
 
@@ -67,9 +71,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 if [[ -n "$local_binary" ]]; then
   [[ -f "$local_binary" && ! -L "$local_binary" ]] || { echo "Local Go binary does not exist or is a symlink." >&2; exit 1; }
-  cp -- "$local_binary" "$tmp/pconn"
-  chmod 0755 "$tmp/pconn"
-  "$tmp/pconn" --version | grep -Fq "Panel " || { echo "Not a pconn Go binary." >&2; exit 1; }
+  cp -- "$local_binary" "$tmp/panel"
+  chmod 0755 "$tmp/panel"
+  "$tmp/panel" --version | grep -Fq "Panel " || { echo "Not a panel Go binary." >&2; exit 1; }
 else
   [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]] || usage
   for command in curl sha256sum tar install; do
@@ -80,7 +84,7 @@ else
     aarch64|arm64) arch=arm64 ;;
     *) echo "Only Linux amd64/arm64 are supported." >&2; exit 1 ;;
   esac
-  asset="pconn-linux-$arch.tar.gz"
+  asset="panel-linux-$arch.tar.gz"
   url="https://github.com/Pma10/Panel/releases/download/$tag"
   echo "Downloading release $tag for linux/$arch..."
   curl -fL --retry 3 --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$tmp/$asset" "$url/$asset"
@@ -88,21 +92,21 @@ else
   grep -E "^[0-9a-f]{64}  ${asset}$" "$tmp/SHA256SUMS" > "$tmp/checksums"
   [[ $(wc -l < "$tmp/checksums") -eq 1 ]] || { echo "Release checksum is missing or duplicated." >&2; exit 1; }
   (cd "$tmp" && sha256sum --check checksums)
-  [[ "$(tar -tzf "$tmp/$asset")" == pconn ]] || { echo "Release archive has unexpected contents." >&2; exit 1; }
-  tar -xzf "$tmp/$asset" -C "$tmp" pconn
-  chmod 0755 "$tmp/pconn"
-  "$tmp/pconn" --version | grep -Fq "Panel $tag " || { echo "Binary version does not match release." >&2; exit 1; }
+  [[ "$(tar -tzf "$tmp/$asset")" == panel ]] || { echo "Release archive has unexpected contents." >&2; exit 1; }
+  tar -xzf "$tmp/$asset" -C "$tmp" panel
+  chmod 0755 "$tmp/panel"
+  "$tmp/panel" --version | grep -Fq "Panel $tag " || { echo "Binary version does not match release." >&2; exit 1; }
 fi
 
 if [[ "$action" == install ]]; then
   [[ ! -e "$bin" ]] || { echo "Already installed; use 'update' instead." >&2; exit 1; }
-  [[ -f "$repo_root/deploy/pconn.service" ]] || { echo "Run from a full repository checkout." >&2; exit 1; }
-  if ! id pconn >/dev/null 2>&1; then
-    useradd --system --home-dir "$data_dir" --shell /usr/sbin/nologin --user-group pconn
+  [[ -f "$repo_root/deploy/panel.service" ]] || { echo "Run from a full repository checkout." >&2; exit 1; }
+  if ! id panel >/dev/null 2>&1; then
+    useradd --system --home-dir "$data_dir" --shell /usr/sbin/nologin --user-group panel
   fi
-  install -d -m 0700 -o pconn -g pconn "$data_dir"
-  install -d -m 0755 -o pconn -g pconn /opt/pconn
-  install -d -m 0700 /etc/pconn
+  install -d -m 0700 -o panel -g panel "$data_dir"
+  install -d -m 0755 -o panel -g panel /opt/panel
+  install -d -m 0700 /etc/panel
   if [[ ! -f "$env_file" ]]; then
     [[ -t 0 ]] || { echo "Interactive terminal required to create administrator credentials." >&2; exit 1; }
     read -r -s -p "Administrator password (16+ characters, letters/numbers/._@!+-): " secret
@@ -114,7 +118,7 @@ if [[ "$action" == install ]]; then
     chmod 0600 "$env_file"
     unset secret
   fi
-  install -m 0644 "$repo_root/deploy/pconn.service" "$unit"
+  install -m 0644 "$repo_root/deploy/panel.service" "$unit"
   systemctl daemon-reload
 else
   [[ -x "$bin" && -f "$unit" ]] || { echo "No existing installation. Use 'install' first." >&2; exit 1; }
@@ -122,29 +126,30 @@ else
   cp -p "$bin" "$previous"
   # Servers outlive panel restarts and are reattached by the next panel, so
   # systemd must stop only the panel process. Older units used control-group.
-  if [[ -f "$repo_root/deploy/pconn.service" ]]; then
-    install -m 0644 "$repo_root/deploy/pconn.service" "$unit"
+  if [[ "$name" == panel && -f "$repo_root/deploy/panel.service" ]]; then
+    install -m 0644 "$repo_root/deploy/panel.service" "$unit"
   else
     sed -i 's/^KillMode=control-group$/KillMode=process/' "$unit"
+    sed -i "s|^ReadWritePaths=/var/lib/$name\$|ReadWritePaths=/var/lib/$name /opt/$name|" "$unit"
   fi
   # The panel installs its own updates from the settings page.
-  chown pconn:pconn /opt/pconn
+  chown "$name:$name" "/opt/$name"
   systemctl daemon-reload
 fi
 
-install -m 0755 "$tmp/pconn" "/opt/pconn/pconn.next"
-systemctl stop pconn 2>/dev/null || true
-mv -f "/opt/pconn/pconn.next" "$bin"
-if ! systemctl start pconn || ! health; then
+install -m 0755 "$tmp/panel" "$bin.next"
+systemctl stop "$name" 2>/dev/null || true
+mv -f "$bin.next" "$bin"
+if ! systemctl start "$name" || ! health; then
   echo "New binary failed to start; restoring previous version where available." >&2
-  systemctl stop pconn || true
+  systemctl stop "$name" || true
   if [[ -f "$previous" ]]; then
     cp -p "$previous" "$bin"
-    systemctl start pconn || true
+    systemctl start "$name" || true
   fi
-  echo "Inspect journalctl -u pconn. The world-data directory was not modified by this updater." >&2
+  echo "Inspect journalctl -u $name. The world-data directory was not modified by this updater." >&2
   exit 1
 fi
-echo "Running: $(runuser -u pconn -- "$bin" --version)"
+echo "Running: $(runuser -u "$name" -- "$bin" --version)"
 echo "The Minecraft servers and backups remain in $data_dir."
-if [[ "$action" == update ]]; then echo "Rollback available: sudo bash scripts/pconnctl-linux.sh rollback"; fi
+if [[ "$action" == update ]]; then echo "Rollback available: sudo bash scripts/panelctl-linux.sh rollback"; fi

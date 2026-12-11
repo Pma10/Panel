@@ -7,7 +7,7 @@ import { once } from "node:events";
 import { createStaticServer } from "../scripts/serve.mjs";
 
 test("static server streams public files and never exposes repository secrets", async (t) => {
-  const dir = await mkdtemp(join(tmpdir(),"pconn-static-"));
+  const dir = await mkdtemp(join(tmpdir(),"panel-static-"));
   const root = join(dir,"public");
   await mkdir(join(root,"src"),{recursive:true});
   await mkdir(join(root,"assets"),{recursive:true});

@@ -81,7 +81,7 @@ Docker도, 데이터베이스도, Node.js도 필요 없습니다.
 
 ## 빠른 시작
 
-**준비물:** 서버 버전에 맞는 Java. [Releases](https://github.com/Pma10/Panel/releases)에서 받은 `pconn` 실행 파일을 쓰거나, [Go 1.24+](https://go.dev/dl/)로 직접 빌드합니다.
+**준비물:** 서버 버전에 맞는 Java. [Releases](https://github.com/Pma10/Panel/releases)에서 받은 `panel` 실행 파일을 쓰거나, [Go 1.24+](https://go.dev/dl/)로 직접 빌드합니다.
 
 ```bash
 git clone https://github.com/Pma10/Panel.git
@@ -97,12 +97,12 @@ Windows에서는 `go build -o panel.exe .` 후 `.\panel.exe`를 실행합니다.
 3. **서버 추가**에서 서버 종류와 버전을 고르면 JAR이 자동으로 설치됩니다.
 4. **서버 시작** → **콘솔**에서 `Done` 메시지가 뜨면 접속하면 됩니다.
 
-**비밀번호를 잊었다면** 패널을 멈추고 `pconn --reset-password <아이디>`를 실행하세요 (같은 `PANEL_DATA_DIR`). 새 임의 비밀번호가 출력됩니다.
+**비밀번호를 잊었다면** 패널을 멈추고 `panel --reset-password <아이디>`를 실행하세요 (같은 `PANEL_DATA_DIR`). 새 임의 비밀번호가 출력됩니다.
 
 자세한 절차와 문제 해결은 [시작 가이드](docs/getting-started.md)에 있습니다.
 
 > [!TIP]
-> 기본 설정에서는 패널을 실행한 컴퓨터에서만 접속할 수 있습니다. 다른 곳에서 관리하려면 [HTTPS 리버스 프록시](docs/go-backend.md)를 앞에 두세요.
+> 기본 설정에서는 패널을 실행한 컴퓨터에서만 접속할 수 있습니다. 다른 곳에서 관리하려면 `PANEL_BIND_HOST=0.0.0.0`, `PANEL_PUBLIC_ORIGIN`을 브라우저에서 여는 주소(예: `http://203.0.113.5:4173`)로 설정하세요. HTTP로도 되지만 [HTTPS 리버스 프록시](docs/go-backend.md)를 권장합니다.
 
 ## 설정
 
@@ -111,8 +111,8 @@ Windows에서는 `go build -o panel.exe .` 후 `.\panel.exe`를 실행합니다.
 | 변수 | 기본값 | 설명 |
 | :--- | :--- | :--- |
 | `PANEL_PORT` | `4173` | 관리 화면 포트 |
-| `PANEL_BIND_HOST` | `127.0.0.1` | 수신 주소. 로컬이 아니면 HTTPS 출처가 필요합니다 |
-| `PANEL_PUBLIC_ORIGIN` | `http://127.0.0.1:4173` | 브라우저가 접속하는 정확한 주소 (리버스 프록시 주소) |
+| `PANEL_BIND_HOST` | `127.0.0.1` | 수신 주소. 다른 컴퓨터에서 접속하려면 `0.0.0.0` |
+| `PANEL_PUBLIC_ORIGIN` | `http://127.0.0.1:4173` | 브라우저가 접속하는 정확한 주소 (예: `http://203.0.113.5:4173` 또는 HTTPS 도메인) |
 | `PANEL_DATA_DIR` | `./.panel-data` | 서버·월드·백업·계정·감사 기록 폴더 |
 | `PANEL_JAVA_BIN` | `java` | 서버별로 Java를 고르지 않았을 때 쓰는 Java |
 | `PANEL_ADMIN_PASSWORD` | — | 계정이 없을 때 `admin` 계정을 만들 비밀번호. 외부에서 접속 가능한 구성의 첫 실행에는 필수 |
@@ -124,14 +124,14 @@ Windows에서는 `go build -o panel.exe .` 후 `.\panel.exe`를 실행합니다.
 # 테스트 → 빌드 → systemd 설치 (기존 설치면 업데이트)
 bash scripts/build-install-linux.sh
 
-sudo systemctl status pconn
-sudo journalctl -u pconn -n 100 --no-pager
+sudo systemctl status panel
+sudo journalctl -u panel -n 100 --no-pager
 ```
 
-- 전용 비권한 계정(`pconn`)과 `/var/lib/pconn` 데이터 폴더를 사용합니다. 서비스 이름 `pconn`은 기존 설치와의 호환을 위해 유지합니다.
+- 전용 비권한 계정(`panel`)과 `/var/lib/panel` 데이터 폴더를 사용합니다. 서비스 이름 `panel`은 기존 설치와의 호환을 위해 유지합니다.
 - 패널을 재시작·업데이트해도 Minecraft 서버는 멈추지 않습니다 (`KillMode=process`).
 - **원클릭 업데이트:** 설정 → 패널 업데이트에서 최신 릴리스를 설치합니다 (SHA-256 확인, 먼저 실행해 본 뒤 교체). 패널만 재시작되고 서버는 계속 돌아갑니다. 이 기능 이전에 설치했다면 아래 `update`를 한 번 실행해야 켜집니다.
-- 게시된 릴리스로 업데이트·롤백: `sudo bash scripts/pconnctl-linux.sh update vX.Y.Z` / `rollback`
+- 게시된 릴리스로 업데이트·롤백: `sudo bash scripts/panelctl-linux.sh update vX.Y.Z` / `rollback`
 - Docker로 실행하려면 [`compose.yaml`](compose.yaml)과 [`.env.example`](.env.example)을 참고하세요.
 
 ## 문서
@@ -160,7 +160,7 @@ npm run dev          # 백엔드 없이 예시 데이터로 화면만 미리보�
 > [!WARNING]
 > **신뢰하는 JAR과 플러그인만 실행하세요.** 서버는 패널과 같은 OS 계정 권한으로 실행되며, 서버별 Docker·cgroup 격리는 없습니다. 모든 계정은 같은 권한을 가지고 실행 명령어도 바꿀 수 있습니다.
 
-- 관리 포트(4173)를 인터넷에 직접 열지 말고 HTTPS 리버스 프록시 뒤에 두세요. Minecraft 게임 포트와는 별개입니다.
+- HTTP로 접속하면 비밀번호가 암호화되지 않고 전송됩니다. 인터넷으로 접속한다면 HTTPS 리버스 프록시를 권장합니다. 관리 포트(4173)는 Minecraft 게임 포트와 별개입니다.
 - 백업은 서버가 켜진 채로 되지만, 복원은 서버를 멈춘 상태에서 합니다. 중요한 월드는 패널 데이터 폴더 밖에도 보관하세요.
 - 아직 없는 기능: 계정별 권한·2FA, SFTP, 멀티 노드, 원격 저장소 백업, TPS/MSPT 수집.
 

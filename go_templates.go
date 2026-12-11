@@ -62,7 +62,7 @@ func officialGET(ctx context.Context, uri string, limit int64) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "PConnPanel/0.2 (https://github.com/Pma10/Panel)")
+	req.Header.Set("User-Agent", "Panel (https://github.com/Pma10/Panel)")
 	req.Header.Set("Accept", "application/json")
 	res, err := officialClient.Do(req)
 	if err != nil {
@@ -312,7 +312,7 @@ func fetchVerified(ctx context.Context, jar resolvedJar, allow func(*url.URL, bo
 		if err != nil {
 			return "", 0, err
 		}
-		req.Header.Set("User-Agent", "PConnPanel/0.2 (https://github.com/Pma10/Panel)")
+		req.Header.Set("User-Agent", "Panel (https://github.com/Pma10/Panel)")
 		response, err = officialClient.Do(req)
 		if err != nil {
 			return "", 0, apiError{502, "JAR 다운로드에 실패했습니다."}

@@ -5,11 +5,11 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=pconn
-Group=pconn
-WorkingDirectory=/opt/pconn
-EnvironmentFile=/etc/pconn/panel.env
-ExecStart=/opt/pconn/pconn
+User=panel
+Group=panel
+WorkingDirectory=/opt/panel
+EnvironmentFile=/etc/panel/panel.env
+ExecStart=/opt/panel/panel
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=15
@@ -20,8 +20,8 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-# /opt/pconn is writable so the panel can install its own updates.
-ReadWritePaths=/var/lib/pconn /opt/pconn
+# /opt/panel is writable so the panel can install its own updates.
+ReadWritePaths=/var/lib/panel /opt/panel
 LimitNOFILE=8192
 UMask=0077
 

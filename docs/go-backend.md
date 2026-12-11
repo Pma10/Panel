@@ -4,7 +4,7 @@
 
 **추천 런타임은 Go 단일 실행 파일 + 내장 웹 UI**입니다. Node.js는 Go 운영 환경에서 필요하지 않습니다. 기존 Node 서버는 비교·전환 목적으로 유지합니다.
 
-> **이름 구분:** 제품명은 **Panel**입니다. 기존 설치 스크립트와 systemd 서비스 이름은 호환성을 위해 `pconn`을 유지하므로, 서비스 관리 명령은 `systemctl status pconn`입니다.
+> **이름 구분:** 제품명은 **Panel**입니다. 기존 설치 스크립트와 systemd 서비스 이름은 호환성을 위해 `panel`을 유지하므로, 서비스 관리 명령은 `systemctl status panel`입니다.
 
 ## 설치
 
@@ -13,12 +13,12 @@ Go 1.24 이상과 서버 버전에 맞는 Java를 설치합니다. 아래는 Bas
 ```bash
 git clone --branch main https://github.com/Pma10/Panel.git
 cd Panel
-go build -trimpath -ldflags="-s -w" -o pconn .
+go build -trimpath -ldflags="-s -w" -o panel .
 
-./pconn
+./panel
 ```
 
-Windows는 `go build -o pconn.exe .`로 빌드합니다. 접속 주소는 `http://127.0.0.1:4173`이며 처음 접속하면 첫 계정을 만듭니다.
+Windows는 `go build -o panel.exe .`로 빌드합니다. 접속 주소는 `http://127.0.0.1:4173`이며 처음 접속하면 첫 계정을 만듭니다.
 
 | 환경 변수 | 기본값 | 설명 |
 |---|---|---|
@@ -29,12 +29,12 @@ Windows는 `go build -o pconn.exe .`로 빌드합니다. 접속 주소는 `http:
 | `PANEL_DATA_DIR` | `./.panel-data` | 서버 월드·백업·설정 저장소 |
 | `PANEL_JAVA_BIN` | `java` | Java 바이너리 |
 
-실제 Linux 운영은 **전용 비권한 계정**과 `/var/lib/pconn` 데이터 폴더를 권장합니다. `deploy/pconn.service`는 `/etc/pconn/panel.env` 환경 파일, `/opt/pconn/pconn` 바이너리, `PANEL_DATA_DIR=/var/lib/pconn` 설정을 전제로 합니다. 비밀번호 환경 파일은 다른 사용자가 읽지 못하게 `0600` 권한을 부여하세요. 관리자 UI는 로컬 바인딩 상태에서 HTTPS 리버스 프록시로 제공합니다.
+실제 Linux 운영은 **전용 비권한 계정**과 `/var/lib/panel` 데이터 폴더를 권장합니다. `deploy/panel.service`는 `/etc/panel/panel.env` 환경 파일, `/opt/panel/panel` 바이너리, `PANEL_DATA_DIR=/var/lib/panel` 설정을 전제로 합니다. 비밀번호 환경 파일은 다른 사용자가 읽지 못하게 `0600` 권한을 부여하세요. 관리자 UI는 로컬 바인딩 상태에서 HTTPS 리버스 프록시로 제공합니다.
 
 ## 제공 기능
 
 - **Paper/Folia 템플릿**: PaperMC 공식 안정 빌드를 내려받고 파일 크기와 SHA-256으로 검증합니다.
-- **커스텀 JAR**: Leaf, PmaPaper 등은 직접 업로드해 실행합니다.
+- **커스텀 JAR**: 그 밖의 JAR은 직접 업로드해 실행합니다.
 - **서버 제어**: Java 실행, 정상 종료, 재시작 및 선택적 비정상 종료 후 재시작 정책
 - **실시간 콘솔**: SSE 구독, 표준 출력·오류 로그 수집, 명령어 전송
 - **파일 관리**: 탐색, 편집, 업로드, 다운로드, 이름 변경, 폴더 생성 및 삭제
@@ -58,7 +58,7 @@ Java `-Xmx`는 힙 메모리 상한일 뿐 **실제 RSS·CPU·디스크 제한**
 ```bash
 go vet ./...
 go test -race -count=1 ./...
-go build -trimpath -o pconn .
+go build -trimpath -o panel .
 ```
 
 주요 서버를 전환하기 전에 테스트 서버에서 실제 JAR 실행, 백업·복원과 운영 환경을 먼저 확인하세요.
